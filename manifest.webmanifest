@@ -1,0 +1,11 @@
+{
+  "name": "SHIRKAT TAXI ROZ — نقل الركاب والكشف",
+  "short_name": "TAXI ROZ",
+  "lang": "ar",
+  "dir": "rtl",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f2f5fb",
+  "theme_color": "#0B3D91",
+  "icons": [{ "src": "icons/icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

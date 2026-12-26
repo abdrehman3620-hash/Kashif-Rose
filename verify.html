@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#0B3D91">
+<title>التحقق من الكشف — SHIRKAT TAXI ROZ</title>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400..800&display=swap" rel="stylesheet">
+<style>
+body{margin:0;background:#f2f5fb;color:#14213d;font-family:Cairo,Tahoma,Arial,sans-serif;line-height:1.6}
+header{background:#0B3D91;color:#fff;padding:14px 16px;display:flex;gap:10px;align-items:center}
+header b{display:block;direction:ltr;text-align:right;font-family:Arial,sans-serif;letter-spacing:.5px}
+main{max-width:640px;margin:0 auto;padding:16px}
+.res{border-radius:14px;padding:16px;text-align:center;font-weight:800;font-size:20px;margin-bottom:14px}
+.res.ok{background:#e9f7ef;color:#14663a;border:2px solid #9bd3b0}.res.bad{background:#fdecea;color:#9b2318;border:2px solid #f2b1aa}
+.res small{display:block;font-weight:500;font-size:14px;margin-top:4px}
+dl{background:#fff;border:1px solid #d6dff0;border-radius:12px;padding:12px 14px;display:grid;grid-template-columns:auto 1fr;gap:6px 14px;margin:0 0 14px}
+dt{color:#5b6b8c}dd{margin:0;font-weight:700}
+table{width:100%;border-collapse:collapse;background:#fff;border:1px solid #d6dff0;border-radius:12px;overflow:hidden;font-size:14px}
+th{background:#e8eefb;color:#0B3D91;padding:6px;text-align:right}td{padding:6px;border-top:1px solid #e1e8f5}
+.note{color:#5b6b8c;font-size:13px;margin-top:14px}
+</style>
+</head>
+<body>
+<header><svg viewBox="0 0 120 120" width="38" height="38" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#fff"/><rect x="48" y="22" width="24" height="11" rx="3" fill="#0B3D91"/><path d="M30 70L38 49Q40 44 46 44H74Q80 44 82 49L90 70Z" fill="#0B3D91"/><rect x="24" y="66" width="72" height="22" rx="8" fill="#0B3D91"/><circle cx="40" cy="89" r="8" fill="#fff" stroke="#0B3D91" stroke-width="3"/><circle cx="80" cy="89" r="8" fill="#fff" stroke="#0B3D91" stroke-width="3"/></svg>
+<div><b>SHIRKAT TAXI ROZ</b><small>التحقق من كشف الرحلة · CR 7053514332</small></div></header>
+<main id="out"><p>جارٍ التحقق…</p></main>
+<script>
+(async()=>{
+  const out=document.getElementById('out');
+  const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+  const TYPES={new:'رحلة جديدة',random:'رحلة عشوائية',daily:'فحص يومي'};
+  function dec(b){const s=atob(b.replace(/-/g,'+').replace(/_/g,'/'));return new TextDecoder().decode(Uint8Array.from(s,c=>c.charCodeAt(0)));}
+  async function sha(str){const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(str));return [...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}
+  const canon=p=>[p.n,p.c,p.t,p.k,p.d,p.p,p.r,p.pc,p.s,(p.ps||[]).map(x=>x.join(':')).join(',')].join('|');
+  try{
+    const o=JSON.parse(dec(location.hash.slice(1)));
+    const valid=(await sha(canon(o))).slice(0,20)===o.h && o.c==='7053514332';
+    out.innerHTML=`<div class="res ${valid&&o.s==='pass'?'ok':'bad'}">${valid?(o.s==='pass'?'✓ كشف صحيح — المركبة مطابقة':'✓ كشف صحيح — المركبة غير مطابقة'):'✗ بيانات غير صالحة أو تم العبث بها'}<small>${valid?'سلامة البيانات مطابقة لما أُصدر':'لا تعتمد على هذا الكشف'}</small></div>
+    <dl><dt>رقم الكشف</dt><dd>${esc(o.n)}</dd><dt>الشركة</dt><dd>SHIRKAT TAXI ROZ</dd><dt>السجل التجاري</dt><dd>${esc(o.c)}</dd><dt>النوع</dt><dd>${esc(TYPES[o.k]||o.k)}</dd><dt>التاريخ</dt><dd>${esc(o.t)}</dd><dt>السائق</dt><dd>${esc(o.d)}</dd><dt>اللوحة</dt><dd>${esc(o.p)}</dd>${o.k!=='daily'?`<dt>المسار</dt><dd>${esc(String(o.r).replace('>','←'))}</dd><dt>عدد الركاب</dt><dd>${esc(o.pc)}</dd>`:''}</dl>
+    ${(o.ps&&o.ps.length)?`<table><thead><tr><th>الراكب</th><th>رقم الجواز</th></tr></thead><tbody>${o.ps.map(x=>`<tr><td>${esc(x[0])}</td><td dir="ltr" style="text-align:right">${esc(x[1])}</td></tr>`).join('')}</tbody></table>`:''}
+    <p class="note">يتحقق هذا الفحص من سلامة البيانات المضمّنة في رمز QR (بصمة SHA-256). للتأكد من صدور الكشف من الشركة راجع سجلاتها بالرقم أعلاه.</p>`;
+  }catch(e){out.innerHTML='<div class="res bad">✗ رابط تحقق غير صالح<small>لم يتم العثور على بيانات كشف في هذا الرابط.</small></div>';}
+})();
+</script>
+</body>
+</html>
